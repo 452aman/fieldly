@@ -25,7 +25,7 @@ export default function Interactions() {
   }
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3"><h1 className="text-2xl font-bold">Interactions</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3"><h1 className="text-4xl">Interactions</h1>
         <div className="flex gap-2"><button className="btn-ghost" onClick={exportCsv}><Download size={14} />Export CSV</button><button className="btn" onClick={() => setOpen(true)}><Plus size={16} />Log interaction</button></div></div>
       <div className="card grid gap-3 p-4 sm:grid-cols-3">
         <input className="input" placeholder="Search notes…" value={f.q} onChange={(e) => { setF({ ...f, q: e.target.value }); setPage(1) }} />

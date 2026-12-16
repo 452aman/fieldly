@@ -28,9 +28,9 @@ export default function Auth({ mode }: { mode: 'login' | 'signup' }) {
   }
   return (
     <div className="flex min-h-screen flex-col items-center justify-center px-4">
-      <Link to="/welcome" className="mb-6 flex items-center gap-2 font-display text-lg font-bold text-ink"><Logo className="h-8 w-8" />AI-First CRM</Link>
+      <Link to="/welcome" className="mb-6 flex items-center gap-2"><Logo className="h-9 w-9" /></Link>
       <form onSubmit={submit} className="card w-full max-w-sm space-y-4 p-8">
-        <div><h1 className="text-xl font-bold">{mode === 'login' ? 'Welcome back' : 'Create your account'}</h1>
+        <div><h1 className="text-3xl">{mode === 'login' ? 'Welcome back' : 'Create your account'}</h1>
           <p className="mt-1 text-sm text-slate-500">{mode === 'login' ? 'Sign in to log and review visits.' : 'Pick a role to get started.'}</p></div>
         {mode === 'signup' && <>
           <div><label className="label">Name</label><input className="input" required minLength={2} value={f.name} onChange={set('name')} /></div>
@@ -39,7 +39,7 @@ export default function Auth({ mode }: { mode: 'login' | 'signup' }) {
         <div><label className="label">Password</label><input className="input" type="password" required minLength={mode === 'signup' ? 8 : 1} value={f.password} onChange={set('password')} /></div>
         {error && <p className="rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700">{error}</p>}
         <button className="btn w-full" disabled={l1 || l2}>{mode === 'login' ? 'Sign in' : 'Create account'}</button>
-        <p className="text-center text-sm text-slate-500">{mode === 'login' ? <>New here? <Link className="font-medium text-teal-700 hover:underline" to="/signup">Sign up</Link></> : <>Have an account? <Link className="font-medium text-teal-700 hover:underline" to="/login">Sign in</Link></>}</p>
+        <p className="text-center text-sm text-slate-500">{mode === 'login' ? <>New here? <Link className="font-medium text-ink underline hover:underline" to="/signup">Sign up</Link></> : <>Have an account? <Link className="font-medium text-ink underline hover:underline" to="/login">Sign in</Link></>}</p>
         {mode === 'login' && <p className="rounded-lg bg-slate-50 p-2 text-center text-xs text-slate-500">Demo: rep1@crm.dev / rep12345 · manager@crm.dev / manager123</p>}
       </form>
     </div>

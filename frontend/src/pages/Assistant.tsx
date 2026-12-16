@@ -1,5 +1,6 @@
 import { Bot, Check, ChevronDown, Send, Trash2, Wrench, X } from 'lucide-react'
 import { Fragment, useEffect, useRef, useState } from 'react'
+import { useLocation } from 'react-router-dom'
 import { useSelector } from 'react-redux'
 import type { RootState } from '../store'
 import { api, useCancelActionMutation, useChatHistoryQuery, useClearChatMutation, useConfirmActionMutation } from '../store/api'
@@ -50,6 +51,8 @@ export default function Assistant() {
   const [busy, setBusy] = useState(false)
   const bottom = useRef<HTMLDivElement>(null)
   const loaded = useRef(false)
+  const handoff = useRef(false)
+  const location = useLocation()
   useEffect(() => { if (hist && !loaded.current) { loaded.current = true; setMsgs(hist.map((m) => ({ ...m, trace: m.trace as unknown as TraceEv[] }))) } }, [hist])
   useEffect(() => { bottom.current?.scrollIntoView({ behavior: 'smooth' }) }, [msgs])
 
@@ -81,17 +84,23 @@ export default function Assistant() {
     dispatch(api.util.invalidateTags(['Chat']))
   }
 
+  useEffect(() => {  // a message typed on the landing page is sent once the history has loaded
+    const q = (location.state as { q?: string } | null)?.q
+    if (hist && q && !handoff.current) { handoff.current = true; window.history.replaceState({}, ''); void send(q) }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hist])
+
   // Action cards live in the server cache, so a confirmed/cancelled status shows after the refetch.
   const latest = (a: Action) => hist?.flatMap((h) => h.actions).find((x) => x.id === a.id) ?? a
   return (
-    <div className="mx-auto flex h-[calc(100vh-130px)] min-h-[520px] max-w-3xl flex-col card">
+    <div className="mx-auto flex h-[calc(100vh-170px)] min-h-[520px] max-w-3xl flex-col card">
       <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3"><div className="flex items-center gap-2 font-semibold"><Bot className="text-brand" size={18} />CRM Assistant</div>
         <button className="btn-ghost" onClick={async () => { await clearChat(); setMsgs([]) }}><Trash2 size={13} />Clear</button></div>
       <div className="flex-1 space-y-5 overflow-y-auto p-5">
         {msgs.length === 0 && <div className="mx-auto max-w-md space-y-2 pt-6 text-center"><p className="text-sm text-slate-500">Ask about your accounts, or describe a meeting and I'll draft the log for you to confirm. I never save anything without your approval.</p>
           <div className="grid gap-2 pt-2">{SUGGEST.map((s) => <button key={s} onClick={() => send(s)} className="rounded-lg border border-slate-200 px-3 py-2 text-left text-sm hover:bg-slate-50">{s}</button>)}</div></div>}
         {msgs.map((m, i) => m.role === 'user'
-          ? <div key={i} className="ml-auto max-w-[80%] rounded-2xl rounded-br-sm bg-navy-900 px-4 py-2.5 text-sm text-white">{m.content}</div>
+          ? <div key={i} className="ml-auto max-w-[80%] rounded-2xl rounded-br-sm bg-ink px-4 py-2.5 text-sm text-white">{m.content}</div>
           : <div key={i} className="max-w-[92%] text-sm"><Trace trace={m.trace ?? []} />
               <div className="leading-relaxed"><Markdown text={m.content} />{m.streaming && <span className="ml-0.5 inline-block h-4 w-1.5 animate-pulse bg-brand align-middle" />}</div>
               {m.error && <p className="mt-2 rounded-lg bg-rose-50 px-3 py-2 text-rose-700">{m.error}</p>}

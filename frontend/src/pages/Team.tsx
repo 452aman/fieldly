@@ -9,7 +9,7 @@ export default function Team() {
   const { data: risk = [] } = useAtRiskQuery()
   return (
     <div className="space-y-5">
-      <div className="flex items-center justify-between"><h1 className="text-2xl font-bold">Team performance</h1>
+      <div className="flex items-center justify-between"><h1 className="text-4xl">Team performance</h1>
         <div className="inline-flex rounded-lg bg-slate-100 p-1 text-sm">{[7, 30, 90].map((d) => <button key={d} onClick={() => setDays(d)} className={`rounded-md px-3 py-1 font-medium ${days === d ? 'bg-white shadow-sm' : 'text-slate-500'}`}>{d}d</button>)}</div></div>
       <div className="card p-5"><ResponsiveContainer width="100%" height={260}><BarChart data={team}><CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" /><XAxis dataKey="name" fontSize={12} /><YAxis allowDecimals={false} fontSize={12} /><Tooltip /><Legend />
         <Bar dataKey="interactions" fill="#0f9d8a" radius={[4, 4, 0, 0]} /><Bar dataKey="unique_hcps" name="doctors reached" fill="#6366f1" radius={[4, 4, 0, 0]} /><Bar dataKey="at_risk_hcps" name="at-risk doctors" fill="#f59e0b" radius={[4, 4, 0, 0]} /></BarChart></ResponsiveContainer></div>

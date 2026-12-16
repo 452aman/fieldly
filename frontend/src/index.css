@@ -1,45 +1,56 @@
 @import "tailwindcss";
 
 @theme {
-  --color-navy-900: #191970;
-  --color-ink: #121a3a;
+  --color-ink: #17120e;
+  --color-cream: #fdfaf3;
+  --color-sand: #e5edd8;
+  --color-navy-900: #17120e;
   --color-brand: #0f766e;
-  --color-brand-dark: #0f766e;
-  --color-mint: #5fd1b5;
-  --font-display: 'Montserrat', 'Inter', system-ui, sans-serif;
+  --font-display: 'Newsreader', Georgia, serif;
 }
 
-html { background: #f7f9fc; color-scheme: light; }
-body { @apply antialiased; font-family: 'Inter', system-ui, sans-serif; color: #243049; min-height: 100vh; background: transparent; }
-h1, h2, h3, h4 { font-family: var(--font-display); letter-spacing: -0.02em; color: #121a3a; }
+:root { --sky-a: #b4e6d2; --sky-b: #d3efe4; --sky-c: #ecf9f3; --tile: #e3ecd5; --shadow-rgb: 20, 95, 75; }
+html { background: #e1f4ec; color-scheme: light; }
+body { @apply antialiased; font-family: 'Inter', system-ui, sans-serif; color: #2b2622; min-height: 100vh; background: transparent; }
+h1, h2, h3, h4 { font-family: var(--font-display); font-weight: 500; letter-spacing: -0.02em; color: #17120e; }
 code, pre, .font-mono { font-family: 'JetBrains Mono', ui-monospace, monospace; }
-::selection { background: rgba(15, 118, 110, 0.18); }
-:focus-visible { outline: 2px solid #0f766e; outline-offset: 2px; }
+::selection { background: rgba(37, 99, 168, 0.2); }
+:focus-visible { outline: 2px solid #17120e; outline-offset: 2px; }
 
-/* soft mint-to-blue wash, the only decoration on the page */
-body::before { content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+/* atmosphere: sky wash + a fine dot texture, fixed behind every page */
+body::before { content: ''; position: fixed; inset: 0; z-index: -2; pointer-events: none;
   background:
-    radial-gradient(60vw 50vh at 100% 0%, rgba(120, 214, 190, 0.28), transparent 65%),
-    radial-gradient(55vw 45vh at 0% 0%, rgba(150, 180, 255, 0.22), transparent 65%),
-    #f7f9fc; }
+    radial-gradient(70vw 55vh at 12% 0%, var(--sky-a), transparent 70%),
+    radial-gradient(60vw 50vh at 92% 8%, var(--sky-b), transparent 70%),
+    radial-gradient(90vw 60vh at 50% 105%, var(--sky-c), transparent 70%),
+    linear-gradient(#d3f0e4, #eefaf5); }
+body::after { content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: .55;
+  background-image: radial-gradient(rgba(255,255,255,.9) 1px, transparent 1.3px); background-size: 7px 7px;
+  -webkit-mask-image: linear-gradient(#000 0%, transparent 70%); mask-image: linear-gradient(#000 0%, transparent 70%); }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 
-* { scrollbar-width: thin; scrollbar-color: #cbd5e1 transparent; }
+* { scrollbar-width: thin; scrollbar-color: rgba(23,18,14,.2) transparent; }
+.recharts-cartesian-axis-tick-value { fill: #6b6258; }
 
-.recharts-cartesian-axis-tick-value { fill: #64748b; }
+/* frosted glass layer: the "spatial" surface */
+@utility glass {
+  background: rgba(255,255,255,.62); -webkit-backdrop-filter: blur(18px) saturate(1.3); backdrop-filter: blur(18px) saturate(1.3);
+  border: 1px solid rgba(255,255,255,.8); box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 22px 50px -26px rgba(var(--shadow-rgb), .4);
+}
 
 @layer components {
-  .card { background: #fff; border: 1px solid #e6ebf5; border-radius: 20px; box-shadow: 0 1px 2px rgba(18, 26, 58, 0.04), 0 12px 32px -18px rgba(25, 25, 112, 0.18); }
-  .btn, .btn-gold { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; border-radius: 999px; padding: .6rem 1.25rem; font-size: .875rem; font-weight: 600;
-    color: #fff; background: #191970; transition: background .2s, transform .2s; }
-  .btn:hover, .btn-gold:hover { background: #24248f; transform: translateY(-1px); }
+  .card { @apply glass; border-radius: 22px; }
+  .chip { @apply glass; border-radius: 14px; transition: transform .2s, background .2s; }
+  .chip:hover { background: rgba(255,255,255,.85); transform: translateY(-1px); }
+  .btn, .btn-gold { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; border-radius: 999px; padding: .6rem 1.3rem; font-size: .875rem; font-weight: 500;
+    color: #fff; background: linear-gradient(#2b2520, #14110f); box-shadow: inset 0 1px 0 rgba(255,255,255,.16), 0 8px 18px -8px rgba(0,0,0,.55); transition: transform .2s, box-shadow .2s; }
+  .btn:hover, .btn-gold:hover { transform: translateY(-1px); box-shadow: inset 0 1px 0 rgba(255,255,255,.2), 0 12px 24px -8px rgba(0,0,0,.6); }
   .btn:disabled, .btn-gold:disabled, .btn-ghost:disabled { opacity: .45; transform: none; cursor: not-allowed; }
-  .btn-ghost { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; border-radius: 999px; padding: .55rem 1.1rem; font-size: .875rem; font-weight: 600;
-    color: #191970; background: transparent; border: 1px solid #191970; transition: background .2s; }
-  .btn-ghost:hover { background: #e8f6f3; }
-  .input { width: 100%; border-radius: 12px; padding: .6rem .8rem; font-size: .875rem; color: #121a3a; background: #fff; border: 1px solid #d9e0ee; outline: none; transition: border-color .2s, box-shadow .2s; }
-  .input::placeholder { color: #94a3b8; }
-  .input:focus { border-color: #0f766e; box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.15); }
-  .label { display: block; margin-bottom: .35rem; font-size: .68rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: #0f766e; }
-  .eyebrow { font-size: .72rem; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: #0f766e; }
+  .btn-ghost { @apply glass; display: inline-flex; align-items: center; justify-content: center; gap: .5rem; border-radius: 999px; padding: .55rem 1.1rem; font-size: .875rem; font-weight: 500; color: #17120e; transition: background .2s; }
+  .btn-ghost:hover { background: rgba(255,255,255,.9); }
+  .input { width: 100%; border-radius: 14px; padding: .65rem .85rem; font-size: .875rem; color: #17120e; background: rgba(255,255,255,.8); border: 1px solid rgba(255,255,255,.9); box-shadow: inset 0 1px 2px rgba(23,18,14,.06); outline: none; transition: box-shadow .2s, background .2s; }
+  .input::placeholder { color: #9a9187; }
+  .input:focus { background: #fff; box-shadow: 0 0 0 3px rgba(23,18,14,.12); }
+  .label { display: block; margin-bottom: .35rem; font-size: .68rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: #6b6258; }
+  .eyebrow { font-size: .72rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: #6b6258; }
 }

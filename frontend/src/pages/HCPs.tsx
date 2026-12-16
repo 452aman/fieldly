@@ -14,7 +14,7 @@ export default function HCPs() {
   const pages = data ? Math.max(1, Math.ceil(data.total / data.size)) : 1
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-bold">Doctors</h1>
+      <h1 className="text-4xl">Doctors</h1>
       <div className="card grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-5">
         <div className="relative lg:col-span-2"><Search size={16} className="absolute left-3 top-2.5 text-slate-500" /><input className="input pl-9" placeholder="Search name, hospital, city" value={f.q} onChange={(e) => setF({ ...f, q: e.target.value })} /></div>
         <select className="input" value={f.tier} onChange={(e) => { setF({ ...f, tier: e.target.value }); setPage(1) }}><option value="">All tiers</option>{['A', 'B', 'C'].map((t) => <option key={t}>{t}</option>)}</select>
