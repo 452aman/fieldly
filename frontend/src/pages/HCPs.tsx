@@ -22,13 +22,13 @@ export default function HCPs() {
         <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={f.mine} onChange={(e) => { setF({ ...f, mine: e.target.checked }); setPage(1) }} />My accounts only</label>
       </div>
       <div className="card overflow-x-auto"><table className="w-full text-left text-sm">
-        <thead className="border-b border-white/10 text-xs uppercase text-slate-400"><tr><th className="p-3">Tier</th><th>Doctor</th><th>Specialty</th><th>Hospital</th><th>Last contact</th><th>Touches</th></tr></thead>
-        <tbody className="divide-y divide-white/10">{data?.items.map((h) => (
-          <tr key={h.id} className="hover:bg-white/[0.07]"><td className="p-3"><TierBadge t={h.tier} /></td><td><Link to={`/hcps/${h.id}`} className="font-medium text-brand-dark hover:underline">{h.name}</Link></td>
-            <td>{h.specialty}</td><td className="text-slate-400">{h.hospital}, {h.city}</td><td>{fmtDate(h.last_contact)}</td><td>{h.interaction_count}</td></tr>))}</tbody></table>
-        {data && data.total === 0 && <p className="p-8 text-center text-slate-400">No doctors match.</p>}</div>
+        <thead className="border-b border-slate-200 text-xs uppercase text-slate-500"><tr><th className="p-3">Tier</th><th>Doctor</th><th>Specialty</th><th>Hospital</th><th>Last contact</th><th>Touches</th></tr></thead>
+        <tbody className="divide-y divide-slate-200">{data?.items.map((h) => (
+          <tr key={h.id} className="hover:bg-slate-50"><td className="p-3"><TierBadge t={h.tier} /></td><td><Link to={`/hcps/${h.id}`} className="font-medium text-teal-700 hover:underline">{h.name}</Link></td>
+            <td>{h.specialty}</td><td className="text-slate-500">{h.hospital}, {h.city}</td><td>{fmtDate(h.last_contact)}</td><td>{h.interaction_count}</td></tr>))}</tbody></table>
+        {data && data.total === 0 && <p className="p-8 text-center text-slate-500">No doctors match.</p>}</div>
       <div className="flex items-center justify-center gap-3 text-sm"><button className="btn-ghost" disabled={page <= 1} onClick={() => setPage(page - 1)}>Previous</button>
-        <span className="text-slate-400">Page {page} of {pages} {isFetching && '· loading'}</span><button className="btn-ghost" disabled={page >= pages} onClick={() => setPage(page + 1)}>Next</button></div>
+        <span className="text-slate-500">Page {page} of {pages} {isFetching && '· loading'}</span><button className="btn-ghost" disabled={page >= pages} onClick={() => setPage(page + 1)}>Next</button></div>
     </div>
   )
 }

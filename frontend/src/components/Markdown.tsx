@@ -18,10 +18,10 @@ export default function Markdown({ text }: { text: string }) {
       const body = rows.filter((r) => !isSep(r)).map(cells)
       const [head, ...rest] = body
       out.push(
-        <div key={out.length} className="my-2 overflow-x-auto rounded-lg border border-white/10">
+        <div key={out.length} className="my-2 overflow-x-auto rounded-lg border border-slate-200">
           <table className="w-full text-left text-xs">
-            <thead className="bg-white/[0.06] text-slate-400"><tr>{head.map((h, k) => <th key={k} className="px-3 py-1.5 font-medium">{inline(h)}</th>)}</tr></thead>
-            <tbody className="divide-y divide-white/10">{rest.map((r, k) => <tr key={k}>{r.map((c, j) => <td key={j} className="px-3 py-1.5">{inline(c)}</td>)}</tr>)}</tbody>
+            <thead className="bg-slate-100 text-slate-500"><tr>{head.map((h, k) => <th key={k} className="px-3 py-1.5 font-medium">{inline(h)}</th>)}</tr></thead>
+            <tbody className="divide-y divide-slate-200">{rest.map((r, k) => <tr key={k}>{r.map((c, j) => <td key={j} className="px-3 py-1.5">{inline(c)}</td>)}</tr>)}</tbody>
           </table>
         </div>,
       )
