@@ -28,7 +28,7 @@ export default function Auth({ mode }: { mode: 'login' | 'signup' }) {
   }
   return (
     <div className="flex min-h-screen flex-col items-center justify-center px-4">
-      <Link to="/welcome" className="mb-6 flex items-center gap-2"><Logo className="h-9 w-9" /></Link>
+      <Link to="/welcome" className="mb-6 flex items-center gap-2.5"><Logo className="h-9 w-9" /><span className="font-display text-3xl text-ink">Fieldly</span></Link>
       <form onSubmit={submit} className="card w-full max-w-sm space-y-4 p-8">
         <div><h1 className="text-3xl">{mode === 'login' ? 'Welcome back' : 'Create your account'}</h1>
           <p className="mt-1 text-sm text-slate-500">{mode === 'login' ? 'Sign in to log and review visits.' : 'Pick a role to get started.'}</p></div>

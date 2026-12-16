@@ -1,4 +1,6 @@
-# AI-First CRM: HCP Interaction Platform
+# Fieldly
+
+**Live demo:** https://ai-first-crm-ruddy.vercel.app (one click, no sign-up) · A CRM for pharma field reps: log the visit, know who to see next.
 
 A CRM for pharmaceutical field reps to log and manage interactions with healthcare professionals (HCPs). Reps can log by form, by typing a plain-English note, or by talking to an AI assistant. Managers get a team view. Every AI write is a *proposal* the rep confirms first.
 

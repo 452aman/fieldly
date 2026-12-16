@@ -16,7 +16,7 @@ export default function Layout({ user }: { user: User }) {
     <div className="min-h-screen">
       <header className="fixed inset-x-0 top-0 z-30 border-b border-white/50 bg-white/40 px-5 py-3 backdrop-blur-xl">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3">
-          <Link to="/" aria-label="Home"><Logo className="h-9 w-9" /></Link>
+          <Link to="/" aria-label="Fieldly home" className="flex items-center gap-2.5"><Logo className="h-9 w-9" /><span className="font-display text-2xl text-ink">Fieldly</span></Link>
           <nav className="flex gap-2 overflow-x-auto">
             <NavLink to="/" end className={cls}><LayoutDashboard size={15} />Today</NavLink>
             <NavLink to="/hcps" className={cls}><Users size={15} />Doctors</NavLink>
