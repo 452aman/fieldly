@@ -15,7 +15,7 @@ let refreshing: Promise<boolean> | null = null
 const withReauth: BaseQueryFn<string | FetchArgs, unknown, FetchBaseQueryError> = async (args, api, extra) => {
   let res = await raw(args, api, extra)
   const url = typeof args === 'string' ? args : args.url
-  if (res.error?.status === 401 && !url.startsWith('/auth/')) {
+  if (res.error?.status === 401 && !url.startsWith('/auth/login') && !url.startsWith('/auth/refresh')) {
     const refresh = (api.getState() as RootLike).auth.refresh
     if (refresh) {
       refreshing ??= (async () => {

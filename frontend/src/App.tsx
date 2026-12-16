@@ -1,5 +1,6 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
-import { useSelector } from 'react-redux'
+import { useEffect } from 'react'
+import { useDispatch, useSelector } from 'react-redux'
 import Layout from './components/Layout'
 import Assistant from './pages/Assistant'
 import Auth from './pages/Auth'
@@ -11,10 +12,14 @@ import Landing from './pages/Landing'
 import Team from './pages/Team'
 import type { RootState } from './store'
 import { useMeQuery } from './store/api'
+import { clear } from './store/auth'
 
 function Protected({ manager = false }: { manager?: boolean }) {
   const token = useSelector((s: RootState) => s.auth.access)
-  const { data: user, isLoading } = useMeQuery(undefined, { skip: !token })
+  const dispatch = useDispatch()
+  const { data: user, isLoading, isError } = useMeQuery(undefined, { skip: !token })
+  // a stored token the API no longer accepts (expired, or the server restarted): sign out instead of spinning forever
+  useEffect(() => { if (isError) dispatch(clear()) }, [isError, dispatch])
   if (!token) return <Navigate to="/welcome" replace />
   if (isLoading || !user) return <p className="p-8 text-slate-500">Loading…</p>
   if (manager && user.role !== 'manager') return <Navigate to="/" replace />
