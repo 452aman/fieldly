@@ -25,7 +25,7 @@ export default function Dashboard() {
   return (
     <div className="space-y-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <div><p className="eyebrow">Today</p><h1 className="mt-1 text-5xl">{greeting()}{me ? `, ${me.name.split(' ')[0]}` : ''}</h1>
+        <div><p className="eyebrow">Today</p><h1 className="mt-1 text-4xl">{greeting()}{me ? `, ${me.name.split(' ')[0]}` : ''}</h1>
           <p className="mt-1 text-sm text-slate-500">{!riskData ? 'Checking your accounts…' : risk.length ? `${Math.min(risk.length, 4)} doctors worth a visit` : 'All important doctors are up to date'}{due ? ` · ${due} overdue follow-up${due > 1 ? 's' : ''}` : ''}</p></div>
         <button className="btn" onClick={() => setLogFor(null)}><Plus size={16} />Log a visit</button>
       </div>
