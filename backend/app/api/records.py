@@ -15,6 +15,7 @@ from app.models import HCP, FollowUp, Interaction, InteractionType, Product, Rol
 from app.schemas import (FollowUpIn, FollowUpOut, FollowUpPatch, HCPIn, HCPOut, HCPPatch, InteractionIn, InteractionOut,
                          InteractionPatch, Page, ParseIn, ProductOut)
 from app.services import crm, extraction
+from app.services.audit import audit
 
 router = APIRouter(tags=["records"])
 
@@ -65,6 +66,8 @@ def create_hcp(body: HCPIn, db: Session = Depends(get_db), user: User = Depends(
     if h.assigned_rep_id is None and user.role == Role.rep:
         h.assigned_rep_id = user.id
     db.add(h)
+    db.flush()
+    audit(db, user, "create", "hcp", h.id, name=h.name, tier=h.tier.value)
     db.commit()
     return _hcp_out(h, {})
 
@@ -92,8 +95,10 @@ def patch_hcp(hcp_id: int, body: HCPPatch, db: Session = Depends(get_db), user: 
     h = db.get(HCP, hcp_id)
     if not h:
         raise HTTPException(404, "HCP not found")
-    for k, v in body.model_dump(exclude_unset=True).items():
+    changes = body.model_dump(exclude_unset=True)
+    for k, v in changes.items():
         setattr(h, k, v)
+    audit(db, user, "update", "hcp", h.id, fields=sorted(changes))
     db.commit()
     return _hcp_out(h, _hcp_stats(db, user, [h.id]))
 
@@ -167,6 +172,7 @@ def create_interaction(body: InteractionIn, db: Session = Depends(get_db), user:
     db.flush()
     db.refresh(it)
     it.summary = crm.make_summary(it)
+    audit(db, user, "create", "interaction", it.id, hcp_id=it.hcp_id, source=it.source)
     db.commit()
     return it
 
@@ -195,6 +201,7 @@ def patch_interaction(iid: int, body: InteractionPatch, db: Session = Depends(ge
     if pids is not None:
         it.products = list(db.scalars(select(Product).where(Product.id.in_(pids))))
     it.summary = crm.make_summary(it)
+    audit(db, user, "update", "interaction", it.id, fields=sorted(list(data) + (["products"] if pids is not None else [])))
     db.commit()
     return it
 
@@ -204,6 +211,7 @@ def delete_interaction(iid: int, db: Session = Depends(get_db), user: User = Dep
     it = _own(db, user, iid)
     if it.rep_id != user.id:
         raise HTTPException(403, "Only the rep who logged this can delete it")
+    audit(db, user, "delete", "interaction", it.id, hcp_id=it.hcp_id)
     db.delete(it)
     db.commit()
 
@@ -229,6 +237,8 @@ def create_followup(body: FollowUpIn, db: Session = Depends(get_db), user: User 
         raise HTTPException(404, "HCP not found")
     f = FollowUp(rep_id=user.id, **body.model_dump())
     db.add(f)
+    db.flush()
+    audit(db, user, "create", "followup", f.id, hcp_id=f.hcp_id)
     db.commit()
     return _fu_out(f)
 
@@ -239,5 +249,6 @@ def patch_followup(fid: int, body: FollowUpPatch, db: Session = Depends(get_db),
     if not f or f.rep_id != user.id:
         raise HTTPException(404, "Follow-up not found")
     f.done = body.done
+    audit(db, user, "update", "followup", f.id, done=body.done)
     db.commit()
     return _fu_out(f)

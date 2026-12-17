@@ -1,7 +1,7 @@
 """Analytics and the AI assistant."""
 import json
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.responses import StreamingResponse
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -13,7 +13,9 @@ from app.db import SessionLocal, get_db
 from app.llm import get_llm
 from app.models import ChatMessage, PendingAction, User
 from app.schemas import ActionOut, ChatIn
-from app.services import actions, analytics
+from app.observability import limiter, metrics
+from app.services import actions, analytics, usage
+from app.services.audit import audit
 
 router = APIRouter(tags=["insights"])
 
@@ -56,10 +58,13 @@ def clear_history(db: Session = Depends(get_db), user: User = Depends(current_us
 
 
 @router.post("/chat")
-async def chat(body: ChatIn, user: User = Depends(current_user)):
+@limiter.limit("20/minute")
+async def chat(request: Request, body: ChatIn, user: User = Depends(current_user), db0: Session = Depends(get_db)):
     llm = get_llm()
     if not llm.available:
         raise HTTPException(503, "The assistant needs GROQ_API_KEY. The rest of the CRM works without it.")
+    usage.check_and_count(db0, user)          # 429 once today's allowance is used; counted up front so retries can't dodge it
+    metrics.inc("assistant_requests_total")
     uid = user.id
 
     async def gen():
@@ -82,6 +87,7 @@ async def chat(body: ChatIn, user: User = Depends(current_user)):
                 yield _sse({"type": "actions", "actions": acts})
             db.add(ChatMessage(rep_id=uid, role="assistant", content=answer or "(no answer)", trace=trace, actions=list(kit.proposed)))
             db.commit()
+            usage.add_tokens(db, me, (len(body.message) + len(answer) + sum(len(str(t)) for t in trace)) // 4)   # rough estimate, same basis for everyone
             yield _sse({"type": "done"})
 
     return StreamingResponse(gen(), media_type="text/event-stream", headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
@@ -101,6 +107,7 @@ def confirm(aid: int, db: Session = Depends(get_db), user: User = Depends(curren
         actions.execute(db, user, a)
     except actions.ActionError as e:
         raise HTTPException(409, str(e))
+    audit(db, user, "ai_confirm", "pending_action", a.id, kind=a.kind)
     db.commit()
     return a
 
@@ -111,5 +118,6 @@ def cancel(aid: int, db: Session = Depends(get_db), user: User = Depends(current
     if a.status != "pending":
         raise HTTPException(409, f"Action already {a.status}")
     a.status = "cancelled"
+    audit(db, user, "ai_cancel", "pending_action", a.id, kind=a.kind)
     db.commit()
     return a

@@ -1,8 +1,6 @@
 import jwt
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.security import OAuth2PasswordRequestForm
-from slowapi import Limiter
-from slowapi.util import get_remote_address
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -10,10 +8,11 @@ from app.api.deps import current_user
 from app.core import security
 from app.db import get_db
 from app.models import User
+from app.observability import limiter
+from app.services.audit import audit
 from app.schemas import RefreshIn, SignupIn, TokenOut, UserOut
 
 router = APIRouter(prefix="/auth", tags=["auth"])
-limiter = Limiter(key_func=get_remote_address)
 
 
 def _tokens(u: User) -> TokenOut:
@@ -27,6 +26,8 @@ def signup(request: Request, body: SignupIn, db: Session = Depends(get_db)):
         raise HTTPException(409, "Email already registered")
     u = User(name=body.name, email=body.email.lower(), hashed_password=security.hash_password(body.password), role=body.role)
     db.add(u)
+    db.flush()
+    audit(db, u, "signup", "user", u.id, role=u.role.value)
     db.commit()
     return u
 
@@ -36,7 +37,11 @@ def signup(request: Request, body: SignupIn, db: Session = Depends(get_db)):
 def login(request: Request, form: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(get_db)):
     u = db.scalar(select(User).where(User.email == form.username.lower()))
     if not u or not security.verify_password(form.password, u.hashed_password):
+        audit(db, u.id if u else None, "login_failed", "user", u.id if u else None, email=form.username)
+        db.commit()
         raise HTTPException(401, "Incorrect email or password")
+    audit(db, u, "login", "user", u.id)
+    db.commit()
     return _tokens(u)
 
 

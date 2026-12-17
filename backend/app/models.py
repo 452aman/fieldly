@@ -1,7 +1,7 @@
 import enum
 from datetime import date, datetime, timezone
 
-from sqlalchemy import JSON, Date, DateTime, Enum, ForeignKey, Integer, String, Table, Column, Text
+from sqlalchemy import JSON, Date, DateTime, Enum, ForeignKey, Integer, String, Table, Column, Text, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db import Base
@@ -130,3 +130,29 @@ class ChatMessage(Base):
     trace: Mapped[list] = mapped_column(JSON, default=list)       # tool calls shown in the UI
     actions: Mapped[list] = mapped_column(JSON, default=list)     # pending action ids proposed in this turn
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class AuditLog(Base):
+    """Who did what, when, and from which request. Written for every data change and every AI action."""
+    __tablename__ = "audit_logs"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    actor_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True, index=True)
+    action: Mapped[str] = mapped_column(String(40), index=True)      # create | update | delete | login | ai_confirm | ai_cancel | import ...
+    entity: Mapped[str] = mapped_column(String(30), index=True)
+    entity_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    detail: Mapped[dict] = mapped_column(JSON, default=dict)
+    request_id: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, index=True)
+
+    actor: Mapped[User | None] = relationship()
+
+
+class UsageLog(Base):
+    """Assistant usage per user per day: enforces the daily limit and shows cost."""
+    __tablename__ = "usage_logs"
+    __table_args__ = (UniqueConstraint("user_id", "day"),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    day: Mapped[date] = mapped_column(Date, index=True)
+    requests: Mapped[int] = mapped_column(Integer, default=0)
+    est_tokens: Mapped[int] = mapped_column(Integer, default=0)

@@ -47,7 +47,7 @@ class GroqLLM:
     def __init__(self) -> None:
         from langchain_groq import ChatGroq
         s = get_settings()
-        self.chat = ChatGroq(model=s.llm_model, api_key=s.groq_api_key, temperature=0, timeout=s.llm_timeout_s, max_retries=2)
+        self.chat = ChatGroq(model=s.llm_model, api_key=s.groq_api_key, groq_api_base=s.llm_base_url, temperature=0, timeout=s.llm_timeout_s, max_retries=2)
 
     async def _retry(self, fn, attempts: int = 4):
         for i in range(attempts):
